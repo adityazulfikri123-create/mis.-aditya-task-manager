@@ -1,0 +1,1308 @@
+#:import dp kivy.metrics.dp
+
+# ======================= KOMPONEN DASAR =======================
+<RoundButton>:
+    background_normal: ''
+    background_down: ''
+    background_color: 0, 0, 0, 0
+    color: app.c_text
+    bold: True
+    font_size: '14sp'
+    canvas.before:
+        Color:
+            rgba: self.bg_color[:3] + [1 if self.state == 'normal' else 0.7]
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+
+<NavItem>:
+    background_normal: ''
+    background_down: ''
+    background_color: 0, 0, 0, 0
+    font_size: '12sp'
+    bold: True
+    color: app.c_accent if self.active else app.c_muted
+    canvas.before:
+        Color:
+            rgba: app.c_accent if self.active else (0, 0, 0, 0)
+        RoundedRectangle:
+            pos: self.center_x - dp(18), self.top - dp(4)
+            size: dp(36), dp(4)
+            radius: [dp(2)]
+
+<FormInput>:
+    background_normal: ''
+    background_active: ''
+    background_color: 0, 0, 0, 0
+    foreground_color: app.c_text
+    hint_text_color: app.c_muted[0], app.c_muted[1], app.c_muted[2], 0.6
+    cursor_color: app.c_accent
+    selection_color: app.c_accent[0], app.c_accent[1], app.c_accent[2], 0.35
+    padding: dp(14), max(dp(10), (self.height - self.line_height) / 2)
+    multiline: False
+    write_tab: False
+    size_hint_y: None
+    height: dp(48)
+    font_size: '15sp'
+    canvas.before:
+        Color:
+            rgba: app.c_input
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: app.c_accent if self.focus else app.c_line
+        Line:
+            rounded_rectangle: (self.x, self.y, self.width, self.height, dp(12))
+            width: 1.2
+        Color:
+            rgba: 1, 1, 1, 1
+
+<DescInput>:
+    multiline: True
+    height: dp(100)
+    padding: dp(14), dp(12)
+
+<FieldLabel@Label>:
+    color: app.c_muted
+    font_size: '12sp'
+    size_hint_y: None
+    height: dp(20)
+    text_size: self.size
+    halign: 'left'
+    valign: 'bottom'
+
+<ThinBar@Widget>:
+    value: 0
+    size_hint_y: None
+    height: dp(8)
+    canvas:
+        Color:
+            rgba: app.c_chip
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(4)]
+        Color:
+            rgba: app.c_accent
+        RoundedRectangle:
+            pos: self.pos
+            size: max(self.width * self.value / 100.0, 0), self.height
+            radius: [dp(4)]
+
+<StatBox@BoxLayout>:
+    orientation: 'vertical'
+    padding: dp(8)
+    value: ''
+    caption: ''
+    value_color: app.c_text
+    canvas.before:
+        Color:
+            rgba: app.c_card
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(16)]
+    Label:
+        text: root.value
+        bold: True
+        font_size: '28sp'
+        color: root.value_color
+    Label:
+        text: root.caption
+        font_size: '11sp'
+        color: app.c_muted
+        text_size: self.width, None
+        halign: 'center'
+
+<EmptyState>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: dp(200)
+    padding: dp(24)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: app.c_card
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(18)]
+    Label:
+        text: root.message
+        bold: True
+        font_size: '18sp'
+        color: app.c_text
+        text_size: self.width, None
+        halign: 'center'
+    Label:
+        text: root.hint
+        font_size: '13sp'
+        color: app.c_muted
+        text_size: self.width, None
+        halign: 'center'
+
+# ======================= KARTU TUGAS =======================
+<TaskCard>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(16), dp(14), dp(14), dp(14)
+    spacing: dp(7)
+    canvas.before:
+        Color:
+            rgba: app.c_card_done if root.done else app.c_card
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(16)]
+        Color:
+            rgba: app.c_muted if root.done else root.priority_color
+        RoundedRectangle:
+            pos: self.x, self.y + dp(14)
+            size: dp(4), max(dp(10), self.height - dp(28))
+            radius: [dp(2)]
+    Label:
+        text: ('[s]' + root.display_title + '[/s]') if root.done else root.display_title
+        markup: True
+        bold: True
+        font_size: '17sp'
+        color: app.c_muted if root.done else app.c_text
+        text_size: self.width, None
+        halign: 'left'
+        valign: 'middle'
+        size_hint_y: None
+        height: self.texture_size[1]
+    BoxLayout:
+        size_hint_y: None
+        height: dp(20)
+        Label:
+            text: root.course
+            font_size: '13sp'
+            color: app.c_muted
+            text_size: self.size
+            halign: 'left'
+            valign: 'middle'
+            shorten: True
+            shorten_from: 'right'
+        Label:
+            text: 'Prioritas ' + root.priority_text
+            font_size: '12sp'
+            bold: True
+            color: app.c_muted if root.done else root.priority_color
+            size_hint_x: None
+            width: dp(120)
+            text_size: self.size
+            halign: 'right'
+            valign: 'middle'
+    Label:
+        text: root.due_text
+        font_size: '13sp'
+        bold: True
+        color: app.c_muted if root.done else (app.c_danger if root.overdue else app.c_accent)
+        text_size: self.width, None
+        halign: 'left'
+        size_hint_y: None
+        height: self.texture_size[1]
+    Label:
+        text: root.extra_text
+        font_size: '12sp'
+        color: app.c_muted
+        text_size: self.width, None
+        halign: 'left'
+        size_hint_y: None
+        height: self.texture_size[1] if root.extra_text else 0
+        opacity: 1 if root.extra_text else 0
+    ThinBar:
+        value: root.sub_progress
+        height: dp(6) if root.has_subs else 0
+        opacity: 1 if root.has_subs else 0
+    Label:
+        text: root.desc_text
+        font_size: '13sp'
+        color: app.c_text
+        text_size: self.width, None
+        halign: 'left'
+        size_hint_y: None
+        height: self.texture_size[1] if root.desc_text else 0
+        opacity: 1 if root.desc_text else 0
+    BoxLayout:
+        size_hint_y: None
+        height: dp(42)
+        spacing: dp(8)
+        RoundButton:
+            text: 'Buka lagi' if root.done else 'Selesai'
+            bg_color: app.c_chip if root.done else app.c_accent
+            color: app.c_text if root.done else app.c_on_accent
+            on_release: app.toggle_done(root.task_id, root.done)
+        RoundButton:
+            text: 'Detail'
+            bg_color: app.c_chip
+            on_release: app.open_detail(root.task_id)
+        RoundButton:
+            text: 'Hapus'
+            bg_color: app.c_chip
+            color: app.c_danger
+            on_release: app.ask_delete(root.task_id)
+
+<SubtaskRow>:
+    size_hint_y: None
+    height: dp(42)
+    spacing: dp(8)
+    RoundButton:
+        text: 'OK' if root.done else ''
+        size_hint_x: None
+        width: dp(42)
+        font_size: '12sp'
+        bg_color: app.c_accent if root.done else app.c_chip
+        color: app.c_on_accent
+        on_release: app.sm.get_screen('detail').toggle_sub(root.sub_id, root.done)
+    Label:
+        text: ('[s]' + root.text + '[/s]') if root.done else root.text
+        markup: True
+        font_size: '14sp'
+        color: app.c_muted if root.done else app.c_text
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    RoundButton:
+        text: 'X'
+        size_hint_x: None
+        width: dp(40)
+        font_size: '12sp'
+        bg_color: app.c_chip
+        color: app.c_danger
+        on_release: app.sm.get_screen('detail').delete_sub(root.sub_id)
+
+# ======================= POPUP & TOAST =======================
+<ConfirmDeletePopup>:
+    title_color: app.c_text
+    title_size: '17sp'
+    separator_color: app.c_accent
+    background: ''
+    background_color: app.c_bg
+    overlay_color: 0, 0, 0, 0.6
+    size_hint: 0.88, None
+    height: dp(250)
+    auto_dismiss: False
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: dp(14)
+        padding: dp(4)
+        Label:
+            text: root.message
+            color: app.c_text
+            font_size: '14sp'
+            text_size: self.width, None
+            halign: 'center'
+            valign: 'middle'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(48)
+            spacing: dp(10)
+            RoundButton:
+                text: 'Batal'
+                bg_color: app.c_chip
+                on_release: root.dismiss()
+            RoundButton:
+                text: root.confirm_text
+                bg_color: app.c_danger
+                color: 1, 1, 1, 1
+                on_release: root.confirm()
+
+<MessagePopup>:
+    title_color: app.c_text
+    separator_color: app.c_warm
+    background: ''
+    background_color: app.c_bg
+    size_hint: 0.88, None
+    height: dp(240)
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: dp(12)
+        Label:
+            text: root.message
+            color: app.c_text
+            text_size: self.width, None
+            halign: 'center'
+            valign: 'middle'
+        RoundButton:
+            text: 'Tutup'
+            bg_color: app.c_chip
+            size_hint_y: None
+            height: dp(46)
+            on_release: root.dismiss()
+
+<Toast>:
+    size_hint: 0.92, None
+    height: dp(52)
+    pos_hint: {'center_x': 0.5, 'y': 0.11}
+    padding: dp(16), dp(6), dp(8), dp(6)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: app.c_text
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(14)]
+    Label:
+        text: root.message
+        color: app.c_bg
+        font_size: '14sp'
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    RoundButton:
+        text: root.action_text
+        size_hint_x: None
+        width: dp(100) if root.action_text else 0
+        opacity: 1 if root.action_text else 0
+        disabled: not root.action_text
+        font_size: '13sp'
+        bg_color: app.c_accent
+        color: app.c_on_accent
+        on_release: root.do_action()
+
+# ======================= LAYAR TUGAS =======================
+<ListScreen>:
+    name: 'list'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(10)
+        spacing: dp(10)
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: dp(58)
+            Label:
+                text: root.greeting_text
+                bold: True
+                font_size: '21sp'
+                color: app.c_text
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+            Label:
+                text: root.date_text
+                font_size: '12sp'
+                color: app.c_muted
+                text_size: self.size
+                halign: 'left'
+                valign: 'top'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(70)
+            padding: dp(16), dp(6)
+            spacing: dp(12)
+            canvas.before:
+                Color:
+                    rgba: app.c_card
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(18)]
+            Label:
+                text: str(root.pending_count)
+                bold: True
+                font_size: '34sp'
+                color: app.c_warm
+                size_hint_x: None
+                width: dp(58)
+            BoxLayout:
+                orientation: 'vertical'
+                Label:
+                    text: 'tugas belum selesai'
+                    font_size: '13sp'
+                    bold: True
+                    color: app.c_text
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'bottom'
+                Label:
+                    text: root.summary_text
+                    font_size: '12sp'
+                    color: app.c_muted
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'top'
+        FormInput:
+            id: in_search
+            height: dp(44)
+            hint_text: 'Cari judul, mata kuliah, atau deskripsi'
+            on_text: root.set_search(self.text)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            spacing: dp(8)
+            RoundButton:
+                text: 'Semua'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.current_filter == 'Semua' else app.c_chip
+                color: app.c_on_accent if root.current_filter == 'Semua' else app.c_text
+                on_release: root.set_filter('Semua')
+            RoundButton:
+                text: 'Belum Selesai'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.current_filter == 'Belum Selesai' else app.c_chip
+                color: app.c_on_accent if root.current_filter == 'Belum Selesai' else app.c_text
+                on_release: root.set_filter('Belum Selesai')
+            RoundButton:
+                text: 'Selesai'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.current_filter == 'Selesai' else app.c_chip
+                color: app.c_on_accent if root.current_filter == 'Selesai' else app.c_text
+                on_release: root.set_filter('Selesai')
+        BoxLayout:
+            size_hint_y: None
+            height: dp(34)
+            spacing: dp(8)
+            RoundButton:
+                text: 'Urut: ' + root.sort_mode
+                font_size: '12sp'
+                bg_color: app.c_chip
+                on_release: root.cycle_sort()
+            RoundButton:
+                text: 'Hapus yang selesai'
+                font_size: '12sp'
+                bg_color: app.c_chip
+                color: app.c_danger
+                on_release: app.ask_clear_done()
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                id: task_list
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+                padding: 0, 0, 0, dp(8)
+        RoundButton:
+            text: '+ Tambah Tugas'
+            font_size: '16sp'
+            bg_color: app.c_warm
+            color: app.c_on_accent
+            size_hint_y: None
+            height: dp(54)
+            on_release: app.open_form()
+
+# ======================= LAYAR DETAIL =======================
+<DetailScreen>:
+    name: 'detail'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(12)
+        spacing: dp(10)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(12)
+            RoundButton:
+                text: 'Kembali'
+                size_hint_x: None
+                width: dp(92)
+                bg_color: app.c_chip
+                on_release: app.go('list')
+            Label:
+                text: 'Detail Tugas'
+                bold: True
+                font_size: '20sp'
+                color: app.c_text
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(16), dp(14)
+                    spacing: dp(6)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(18)]
+                        Color:
+                            rgba: app.c_muted if root.done else root.priority_color
+                        RoundedRectangle:
+                            pos: self.x, self.y + dp(14)
+                            size: dp(4), max(dp(10), self.height - dp(28))
+                            radius: [dp(2)]
+                    Label:
+                        text: ('[s]' + root.display_title + '[/s]') if root.done else root.display_title
+                        markup: True
+                        bold: True
+                        font_size: '20sp'
+                        color: app.c_muted if root.done else app.c_text
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    Label:
+                        text: root.course
+                        font_size: '14sp'
+                        color: app.c_muted
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    Label:
+                        text: root.due_text
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_muted if root.done else (app.c_danger if root.overdue else app.c_accent)
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    Label:
+                        text: 'Prioritas ' + root.priority_text + '  ·  ' + root.repeat_text + ('  ·  Selesai' if root.done else '')
+                        font_size: '13sp'
+                        bold: True
+                        color: root.priority_color
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    Label:
+                        text: root.desc_text
+                        font_size: '14sp'
+                        color: app.c_text
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1] + dp(6)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(16), dp(14)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(18)]
+                    Label:
+                        text: root.sub_text
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                    ThinBar:
+                        value: root.sub_progress
+                    BoxLayout:
+                        id: sub_list
+                        orientation: 'vertical'
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(6)
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(46)
+                        spacing: dp(8)
+                        FormInput:
+                            id: in_sub
+                            height: dp(46)
+                            hint_text: 'Tambah subtugas'
+                        RoundButton:
+                            text: 'Tambah'
+                            size_hint_x: None
+                            width: dp(86)
+                            font_size: '13sp'
+                            bg_color: app.c_accent
+                            color: app.c_on_accent
+                            on_release: root.add_subtask()
+                    Label:
+                        text: root.error_text
+                        color: app.c_danger
+                        font_size: '12sp'
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1] if root.error_text else 0
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(46)
+                    spacing: dp(8)
+                    RoundButton:
+                        text: 'Buka lagi' if root.done else 'Selesai'
+                        font_size: '13sp'
+                        bg_color: app.c_chip if root.done else app.c_accent
+                        color: app.c_text if root.done else app.c_on_accent
+                        on_release: app.toggle_done(root.task_id, root.done)
+                    RoundButton:
+                        text: 'Ubah'
+                        font_size: '13sp'
+                        bg_color: app.c_chip
+                        on_release: app.open_form(root.task_id)
+                    RoundButton:
+                        text: 'Fokus'
+                        font_size: '13sp'
+                        bg_color: app.c_warm
+                        color: app.c_on_accent
+                        on_release: app.start_focus(root.task_id)
+                    RoundButton:
+                        text: 'Hapus'
+                        font_size: '13sp'
+                        bg_color: app.c_chip
+                        color: app.c_danger
+                        on_release: app.ask_delete(root.task_id)
+                Widget:
+                    size_hint_y: None
+                    height: dp(10)
+
+# ======================= LAYAR FORM =======================
+<FormScreen>:
+    name: 'form'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(12)
+        spacing: dp(10)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(12)
+            RoundButton:
+                text: 'Kembali'
+                size_hint_x: None
+                width: dp(92)
+                bg_color: app.c_chip
+                on_release: app.go_back()
+            Label:
+                text: root.screen_title
+                bold: True
+                font_size: '20sp'
+                color: app.c_text
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+                FieldLabel:
+                    text: 'Judul tugas'
+                FormInput:
+                    id: in_title
+                    hint_text: 'Contoh: Laporan praktikum 3'
+                FieldLabel:
+                    text: 'Mata kuliah'
+                FormInput:
+                    id: in_course
+                    hint_text: 'Contoh: Pemrograman Mobile'
+                FieldLabel:
+                    text: 'Tanggal tenggat (YYYY-MM-DD)'
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(48)
+                    spacing: dp(8)
+                    FormInput:
+                        id: in_due
+                        hint_text: '2026-12-31'
+                    RoundButton:
+                        text: 'Hari ini'
+                        size_hint_x: None
+                        width: dp(92)
+                        font_size: '13sp'
+                        bg_color: app.c_chip
+                        on_release: root.fill_today()
+                FieldLabel:
+                    text: 'Prioritas'
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(42)
+                    spacing: dp(8)
+                    RoundButton:
+                        text: 'Rendah'
+                        font_size: '13sp'
+                        bg_color: app.c_accent if root.priority == 'Rendah' else app.c_chip
+                        color: app.c_on_accent if root.priority == 'Rendah' else app.c_text
+                        on_release: root.priority = 'Rendah'
+                    RoundButton:
+                        text: 'Sedang'
+                        font_size: '13sp'
+                        bg_color: app.c_warm if root.priority == 'Sedang' else app.c_chip
+                        color: app.c_on_accent if root.priority == 'Sedang' else app.c_text
+                        on_release: root.priority = 'Sedang'
+                    RoundButton:
+                        text: 'Tinggi'
+                        font_size: '13sp'
+                        bg_color: app.c_danger if root.priority == 'Tinggi' else app.c_chip
+                        color: (1, 1, 1, 1) if root.priority == 'Tinggi' else app.c_text
+                        on_release: root.priority = 'Tinggi'
+                FieldLabel:
+                    text: 'Pengulangan'
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(42)
+                    spacing: dp(8)
+                    RoundButton:
+                        text: 'Tidak'
+                        font_size: '12sp'
+                        bg_color: app.c_accent if root.repeat == 'Tidak' else app.c_chip
+                        color: app.c_on_accent if root.repeat == 'Tidak' else app.c_text
+                        on_release: root.repeat = 'Tidak'
+                    RoundButton:
+                        text: 'Harian'
+                        font_size: '12sp'
+                        bg_color: app.c_accent if root.repeat == 'Harian' else app.c_chip
+                        color: app.c_on_accent if root.repeat == 'Harian' else app.c_text
+                        on_release: root.repeat = 'Harian'
+                    RoundButton:
+                        text: 'Mingguan'
+                        font_size: '12sp'
+                        bg_color: app.c_accent if root.repeat == 'Mingguan' else app.c_chip
+                        color: app.c_on_accent if root.repeat == 'Mingguan' else app.c_text
+                        on_release: root.repeat = 'Mingguan'
+                    RoundButton:
+                        text: 'Bulanan'
+                        font_size: '12sp'
+                        bg_color: app.c_accent if root.repeat == 'Bulanan' else app.c_chip
+                        color: app.c_on_accent if root.repeat == 'Bulanan' else app.c_text
+                        on_release: root.repeat = 'Bulanan'
+                FieldLabel:
+                    text: 'Deskripsi singkat (opsional)'
+                DescInput:
+                    id: in_desc
+                    hint_text: 'Catatan tambahan'
+                Label:
+                    text: root.error_text
+                    color: app.c_danger
+                    font_size: '13sp'
+                    text_size: self.width, None
+                    halign: 'left'
+                    size_hint_y: None
+                    height: self.texture_size[1] + dp(10) if root.error_text else 0
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(52)
+                    spacing: dp(10)
+                    RoundButton:
+                        text: 'Batal'
+                        size_hint_x: 0.35
+                        bg_color: app.c_chip
+                        on_release: app.go_back()
+                    RoundButton:
+                        text: 'Simpan Tugas'
+                        bg_color: app.c_warm
+                        color: app.c_on_accent
+                        on_release: root.save()
+
+# ======================= LAYAR FOKUS =======================
+<TimerRing>:
+    canvas:
+        Color:
+            rgba: app.c_chip
+        Line:
+            circle: (self.center_x, self.center_y, min(self.width, self.height) / 2 - dp(12))
+            width: dp(10)
+        Color:
+            rgba: app.c_accent
+        Line:
+            circle: (self.center_x, self.center_y, min(self.width, self.height) / 2 - dp(12), 0, max(self.progress * 360, 1))
+            width: dp(10)
+            cap: 'round'
+
+<FocusScreen>:
+    name: 'focus'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(10)
+        spacing: dp(12)
+        Label:
+            text: 'Mode Fokus'
+            bold: True
+            font_size: '22sp'
+            color: app.c_text
+            size_hint_y: None
+            height: dp(40)
+            text_size: self.size
+            halign: 'left'
+            valign: 'middle'
+        FloatLayout:
+            TimerRing:
+                progress: root.progress
+                size_hint: None, None
+                size: dp(250), dp(250)
+                pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            Label:
+                text: root.time_text
+                bold: True
+                font_size: '48sp'
+                color: app.c_text
+                pos_hint: {'center_x': 0.5, 'center_y': 0.53}
+                size_hint: None, None
+                size: dp(200), dp(70)
+            Label:
+                text: 'Sedang fokus' if root.running else 'Siap mulai'
+                font_size: '13sp'
+                color: app.c_muted
+                pos_hint: {'center_x': 0.5, 'center_y': 0.40}
+                size_hint: None, None
+                size: dp(200), dp(24)
+        Label:
+            text: root.task_label
+            font_size: '14sp'
+            color: app.c_accent
+            size_hint_y: None
+            height: dp(26)
+            text_size: self.size
+            halign: 'center'
+            valign: 'middle'
+            shorten: True
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(8)
+            RoundButton:
+                text: '15 menit'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.minutes == 15 else app.c_chip
+                color: app.c_on_accent if root.minutes == 15 else app.c_text
+                on_release: root.set_minutes(15)
+            RoundButton:
+                text: '25 menit'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.minutes == 25 else app.c_chip
+                color: app.c_on_accent if root.minutes == 25 else app.c_text
+                on_release: root.set_minutes(25)
+            RoundButton:
+                text: '45 menit'
+                font_size: '13sp'
+                bg_color: app.c_accent if root.minutes == 45 else app.c_chip
+                color: app.c_on_accent if root.minutes == 45 else app.c_text
+                on_release: root.set_minutes(45)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(54)
+            spacing: dp(10)
+            RoundButton:
+                text: 'Jeda' if root.running else 'Mulai'
+                font_size: '16sp'
+                bg_color: app.c_warm
+                color: app.c_on_accent
+                on_release: root.toggle()
+            RoundButton:
+                text: 'Reset'
+                size_hint_x: 0.4
+                bg_color: app.c_chip
+                on_release: root.reset()
+        Label:
+            text: root.summary_text
+            font_size: '12sp'
+            color: app.c_muted
+            size_hint_y: None
+            height: dp(24)
+
+# ======================= LAYAR STATISTIK =======================
+<StatsScreen>:
+    name: 'stats'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(10)
+        spacing: dp(10)
+        Label:
+            text: 'Statistik'
+            bold: True
+            font_size: '22sp'
+            color: app.c_text
+            size_hint_y: None
+            height: dp(40)
+            text_size: self.size
+            halign: 'left'
+            valign: 'middle'
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(86)
+                    spacing: dp(10)
+                    StatBox:
+                        value: str(root.total)
+                        caption: 'Total tugas'
+                    StatBox:
+                        value: str(root.pending)
+                        caption: 'Belum selesai'
+                        value_color: app.c_warm
+                    StatBox:
+                        value: str(root.done_count)
+                        caption: 'Selesai'
+                        value_color: app.c_accent
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(86)
+                    spacing: dp(10)
+                    StatBox:
+                        value: str(root.overdue)
+                        caption: 'Terlambat'
+                        value_color: app.c_danger if root.overdue else app.c_text
+                    StatBox:
+                        value: str(root.streak_days)
+                        caption: 'Hari beruntun'
+                        value_color: app.c_warm
+                    StatBox:
+                        value: str(root.focus_minutes)
+                        caption: 'Menit fokus'
+                        value_color: app.c_accent
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(82)
+                    padding: dp(16), dp(10)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Progres penyelesaian: ' + str(root.percent_done) + '%'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    ThinBar:
+                        value: root.percent_done
+                        height: dp(12)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(210)
+                    padding: dp(16), dp(12)
+                    spacing: dp(4)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Tugas selesai 7 hari terakhir'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        size_hint_y: None
+                        height: dp(24)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    BarChart:
+                        values: root.week_values
+                        labels: root.week_labels
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(16), dp(12)
+                    spacing: dp(6)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Per mata kuliah'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        size_hint_y: None
+                        height: dp(24)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    Label:
+                        text: root.course_text
+                        font_size: '13sp'
+                        color: app.c_muted
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1] + dp(4)
+                Widget:
+                    size_hint_y: None
+                    height: dp(6)
+
+# ======================= LAYAR PENGATURAN =======================
+<SettingsScreen>:
+    name: 'settings'
+    canvas.before:
+        Color:
+            rgba: app.c_bg
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(16), dp(16), dp(16), dp(10)
+        spacing: dp(10)
+        Label:
+            text: 'Pengaturan'
+            bold: True
+            font_size: '22sp'
+            color: app.c_text
+            size_hint_y: None
+            height: dp(40)
+            text_size: self.size
+            halign: 'left'
+            valign: 'middle'
+        ScrollView:
+            do_scroll_x: False
+            bar_width: dp(3)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(110)
+                    padding: dp(16), dp(12)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Tema tampilan'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        size_hint_y: None
+                        height: dp(24)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    BoxLayout:
+                        spacing: dp(8)
+                        RoundButton:
+                            text: 'Gelap'
+                            bg_color: app.c_accent if app.theme_name == 'Gelap' else app.c_chip
+                            color: app.c_on_accent if app.theme_name == 'Gelap' else app.c_text
+                            on_release: app.set_theme('Gelap')
+                        RoundButton:
+                            text: 'Terang'
+                            bg_color: app.c_accent if app.theme_name == 'Terang' else app.c_chip
+                            color: app.c_on_accent if app.theme_name == 'Terang' else app.c_text
+                            on_release: app.set_theme('Terang')
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(124)
+                    padding: dp(16), dp(12)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Nama panggilan (untuk sapaan)'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        size_hint_y: None
+                        height: dp(24)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(48)
+                        spacing: dp(8)
+                        FormInput:
+                            id: in_name
+                            hint_text: 'Contoh: Aditya'
+                        RoundButton:
+                            text: 'Simpan'
+                            size_hint_x: None
+                            width: dp(90)
+                            font_size: '13sp'
+                            bg_color: app.c_accent
+                            color: app.c_on_accent
+                            on_release: root.save_name()
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(16), dp(12)
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Backup data'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        size_hint_y: None
+                        height: dp(24)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(46)
+                        spacing: dp(8)
+                        RoundButton:
+                            text: 'Ekspor backup'
+                            font_size: '13sp'
+                            bg_color: app.c_accent
+                            color: app.c_on_accent
+                            on_release: root.export_backup()
+                        RoundButton:
+                            text: 'Pulihkan'
+                            font_size: '13sp'
+                            bg_color: app.c_chip
+                            on_release: root.ask_import()
+                    Label:
+                        text: root.status_text
+                        font_size: '12sp'
+                        color: app.c_muted
+                        text_size: self.width, None
+                        halign: 'left'
+                        size_hint_y: None
+                        height: self.texture_size[1] if root.status_text else 0
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(86)
+                    padding: dp(16), dp(12)
+                    canvas.before:
+                        Color:
+                            rgba: app.c_card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(16)]
+                    Label:
+                        text: 'Aditya Task Manager v2.0'
+                        bold: True
+                        font_size: '14sp'
+                        color: app.c_text
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    Label:
+                        text: 'Python 3, Kivy, SQLite. Dibuat oleh Aditya Zulpikri.'
+                        font_size: '12sp'
+                        color: app.c_muted
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'top'
+
+# ======================= ROOT =======================
+FloatLayout:
+    BoxLayout:
+        orientation: 'vertical'
+        ScreenManager:
+            id: sm
+            ListScreen:
+            DetailScreen:
+            FormScreen:
+            FocusScreen:
+            StatsScreen:
+            SettingsScreen:
+        BoxLayout:
+            id: nav
+            size_hint_y: None
+            height: dp(60) if app.show_nav else 0
+            opacity: 1 if app.show_nav else 0
+            disabled: not app.show_nav
+            canvas.before:
+                Color:
+                    rgba: app.c_card
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            NavItem:
+                text: 'Tugas'
+                active: app.current_screen == 'list'
+                on_release: app.go('list')
+            NavItem:
+                text: 'Fokus'
+                active: app.current_screen == 'focus'
+                on_release: app.go('focus')
+            NavItem:
+                text: 'Statistik'
+                active: app.current_screen == 'stats'
+                on_release: app.go('stats')
+            NavItem:
+                text: 'Pengaturan'
+                active: app.current_screen == 'settings'
+                on_release: app.go('settings')
